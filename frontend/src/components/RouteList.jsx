@@ -22,6 +22,8 @@ export default function RouteList({ routes, recommendedId, selectedId, onSelect 
               {route.traffic_delay_minutes > 0 && (
                 <span>+{route.traffic_delay_minutes} min delay</span>
               )}
+              <span>🕳 {route.potholes} potholes</span>
+              {route.detour_km > 0 && <span>+{route.detour_km} km detour</span>}
               {route.tags.map((tag) => (
                 <span key={tag} className="badge tag">
                   {tag}

@@ -26,9 +26,15 @@ npm run dev                 # http://localhost:5173 (proxies /api to :8000)
 
 ## API
 
-`POST /api/routes/analyze` with `{ "origin": "Kolathur, Chennai", "destination": "OMR, Chennai" }` returns routes (duration, typical duration, traffic delay, distance, turns, traffic level, tags `fastest`/`shortest`/`easiest`), `recommended_id`, `message` and `voice`.
+`POST /api/routes/analyze` with `{ "origin": "Kolathur, Chennai", "destination": "OMR, Chennai" }` returns routes (duration, typical duration, traffic delay, distance, turns, traffic level, reported potholes, detour km, tags `fastest`/`shortest`/`easiest`), `recommended_id`, `message` and `voice`.
 
-The recommended route minimises `duration + 0.25 × turns + 0.25 × km`.
+`POST /api/routes/ask` takes the same body plus `question` (e.g. "which route has more traffic?"). It re-fetches live data and returns a short `answer` plus the fresh analysis. The UI lets you type or speak (mic, Chrome/Edge) the question; the answer is spoken back.
+
+`POST /api/potholes` with `{ "lat": 13.05, "lng": 80.21 }` records a crowd-sourced pothole (stored in SQLite, `POTHOLES_DB_PATH`, default `potholes.db`; reports within ~15 m are merged). A route counts potholes within 25 m of its path.
+
+Diversions are reported as `detour_km` (extra distance vs the shortest route). Live road closures aren't included because Google's Routes API doesn't expose them.
+
+The recommended route minimises `duration + 0.25 × turns + 0.25 × km + 0.5 × potholes`.
 
 ## Tests
 

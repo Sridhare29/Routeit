@@ -36,7 +36,7 @@ function RoutePolylines({ routes, selectedId }) {
   return null
 }
 
-export default function RouteMap({ routes, selectedId }) {
+export default function RouteMap({ routes, selectedId, picking, onPick }) {
   if (!API_KEY) {
     return (
       <div className="map-placeholder">
@@ -54,6 +54,8 @@ export default function RouteMap({ routes, selectedId }) {
         gestureHandling="greedy"
         disableDefaultUI
         zoomControl
+        draggableCursor={picking ? 'crosshair' : undefined}
+        onClick={(event) => picking && event.detail.latLng && onPick(event.detail.latLng)}
       />
       <RoutePolylines routes={routes} selectedId={selectedId} />
     </APIProvider>
