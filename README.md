@@ -5,6 +5,32 @@ Find the best driving route between two places (default: **Kolathur → OMR, Che
 - **backend/** – Python FastAPI service. Calls the Google **Routes API** (traffic-aware, alternatives), classifies traffic, scores routes (time + distance + number of turns) and builds the message/voice text.
 - **frontend/** – React (Vite) app. Shows routes on Google Maps, the summary message, and speaks it using the browser's Speech Synthesis.
 
+## Finding your way around the code
+
+The folders already separate the backend, frontend, and their responsibilities:
+
+- **Backend**
+  - [`backend/app/main.py`](backend/app/main.py) creates the FastAPI app and registers its routes.
+  - [`backend/app/api/routes.py`](backend/app/api/routes.py) handles HTTP requests and calls the services.
+  - [`backend/app/schemas.py`](backend/app/schemas.py) defines request, response, and route data.
+  - [`backend/app/services/`](backend/app/services/) fetches routes (`routes_client.py` or `demo_client.py`), analyzes them (`analysis.py`), answers questions (`qa.py`), and stores potholes (`potholes.py`). `geo.py` handles map geometry.
+  - [`backend/tests/test_routes.py`](backend/tests/test_routes.py) tests the backend behavior.
+- **Frontend**
+  - [`frontend/src/main.jsx`](frontend/src/main.jsx) sets up the website's page routes; [`frontend/src/App.jsx`](frontend/src/App.jsx) coordinates the route-planning screen.
+  - [`frontend/src/components/`](frontend/src/components/) contains the screen's reusable UI; [`frontend/src/hooks/`](frontend/src/hooks/) manages route requests, the assistant, and speech.
+  - [`frontend/src/api/routeApi.js`](frontend/src/api/routeApi.js) sends requests to the backend; [`frontend/src/utils/`](frontend/src/utils/) contains helpers such as voice command parsing.
+  - [`frontend/src/landing/`](frontend/src/landing/) contains the public website pages and their shared layout.
+
+For example, finding a route starts in the frontend's `useRouteAnalysis` hook,
+which calls `routeApi.js`. The backend endpoint in `api/routes.py` fetches
+routes through a client, then `services/analysis.py` scores them and builds
+the response shown by the frontend.
+
+The `__init__.py` files in `backend/app/`, `api/`, and `services/` identify
+Python packages. They can be empty because they do not need startup code;
+they now contain short descriptions so their purpose is easier to see. They
+are kept for compatibility with package discovery and tooling.
+
 On the selected route, orange marks slow traffic and red marks traffic jams. Blue
 shows the route where traffic is normal or unavailable. The map legend shows the
 total duration and traffic delay; it does not estimate delay for individual segments.

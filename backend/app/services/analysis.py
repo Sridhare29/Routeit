@@ -15,6 +15,7 @@ def _minutes(seconds: int) -> int:
 
 
 def classify_traffic(route: RawRoute) -> TrafficLevel:
+    """Classify a route using both traffic segments and its delay."""
     congestion = route.jam_fraction + 0.5 * route.slow_fraction
     delay_ratio = (route.duration_seconds - route.static_duration_seconds) / max(
         route.static_duration_seconds, 1
@@ -61,14 +62,14 @@ def _to_option(index: int, route: RawRoute, potholes: list[Point]) -> RouteOptio
 
 def _tag(options: list[RouteOption]) -> None:
     def add(tag: str, key) -> None:
-        best = min(key(o) for o in options)
-        for o in options:
-            if key(o) == best:
-                o.tags.append(tag)
+        best = min(key(option) for option in options)
+        for option in options:
+            if key(option) == best:
+                option.tags.append(tag)
 
-    add("fastest", lambda o: o.duration_minutes)
-    add("shortest", lambda o: o.distance_km)
-    add("easiest", lambda o: o.turns)
+    add("fastest", lambda option: option.duration_minutes)
+    add("shortest", lambda option: option.distance_km)
+    add("easiest", lambda option: option.turns)
 
 
 def _describe(option: RouteOption) -> str:
@@ -93,10 +94,14 @@ def _build_messages(
         f"Recommended: {_describe(best)}"
         + (f" – {', '.join(best.tags)} route" if best.tags else ""),
     ]
-    alternatives = [o for o in options if o.id != best.id]
+    alternatives = [option for option in options if option.id != best.id]
     if alternatives:
         lines.append("Alternatives:")
-        lines += [f"• {_describe(o)}" + (f" [{', '.join(o.tags)}]" if o.tags else "") for o in alternatives]
+        lines += [
+            f"• {_describe(option)}"
+            + (f" [{', '.join(option.tags)}]" if option.tags else "")
+            for option in alternatives
+        ]
     message = "\n".join(lines)
 
     voice = (
@@ -110,7 +115,7 @@ def _build_messages(
     if best.potholes:
         voice += f" It has {best.potholes} reported pothole{'s' if best.potholes != 1 else ''}."
     if alternatives:
-        fastest_alt = min(alternatives, key=lambda o: o.duration_minutes)
+        fastest_alt = min(alternatives, key=lambda option: option.duration_minutes)
         voice += (
             f" The alternative {fastest_alt.name} takes {fastest_alt.duration_minutes} minutes "
             f"with {fastest_alt.traffic.value} traffic."
@@ -124,12 +129,16 @@ def analyze_routes(
     raw_routes: list[RawRoute],
     potholes: list[Point] | None = None,
 ) -> RouteAnalysis:
+    """Convert provider routes into scored options and a written/spoken summary."""
     if not raw_routes:
         raise ValueError("No routes to analyze")
-    options = [_to_option(i, r, potholes or []) for i, r in enumerate(raw_routes)]
-    shortest = min(o.distance_km for o in options)
-    for o in options:
-        o.detour_km = round(o.distance_km - shortest, 1)
+    options = [
+        _to_option(index, route, potholes or [])
+        for index, route in enumerate(raw_routes)
+    ]
+    shortest_distance = min(option.distance_km for option in options)
+    for option in options:
+        option.detour_km = round(option.distance_km - shortest_distance, 1)
     _tag(options)
     best = min(options, key=_score)
     message, voice = _build_messages(origin, destination, options, best)

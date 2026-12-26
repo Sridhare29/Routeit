@@ -6,7 +6,7 @@ export function useRouteAnalysis() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const run = useCallback(async (request, { keepOnError = false } = {}) => {
+  const runRequest = useCallback(async (request, { keepOnError = false } = {}) => {
     setLoading(true)
     setError('')
     try {
@@ -22,12 +22,15 @@ export function useRouteAnalysis() {
     }
   }, [])
 
-  const analyze = useCallback((params) => run(() => analyzeRoutes(params)), [run])
+  const analyze = useCallback(
+    (params) => runRequest(() => analyzeRoutes(params)),
+    [runRequest],
+  )
 
   // Re-fetches live data and answers a question; keeps the current routes if it fails.
   const ask = useCallback(
-    (params) => run(() => askAboutRoutes(params), { keepOnError: true }),
-    [run],
+    (params) => runRequest(() => askAboutRoutes(params), { keepOnError: true }),
+    [runRequest],
   )
 
   return { analysis, loading, error, analyze, ask }

@@ -74,18 +74,19 @@ def _answer_shortest(routes: list[RouteOption]) -> str:
 
 
 def answer_question(question: str, analysis: RouteAnalysis) -> str:
-    q = question.lower()
+    """Answer common route questions using the latest analysis."""
+    normalized_question = question.lower()
     routes = analysis.routes
-    want_best = _any(q, _BEST_WORDS)
+    want_best = _any(normalized_question, _BEST_WORDS)
 
-    if _any(q, ("pothole", "road condition", "bad road", "bump", "damage")):
+    if _any(normalized_question, ("pothole", "road condition", "bad road", "bump", "damage")):
         return _answer_potholes(routes, want_best)
-    if _any(q, ("traffic", "jam", "congest", "crowd", "busy")):
+    if _any(normalized_question, ("traffic", "jam", "congest", "crowd", "busy")):
         return _answer_traffic(routes, want_best)
-    if _any(q, ("detour", "divert", "diversion", "deviat", "extra distance", "longer")):
+    if _any(normalized_question, ("detour", "divert", "diversion", "deviat", "extra distance", "longer")):
         return _answer_detour(routes, want_best)
-    if _any(q, ("shortest", "distance", "nearest", "closest")):
+    if _any(normalized_question, ("shortest", "distance", "nearest", "closest")):
         return _answer_shortest(routes)
-    if _any(q, ("fastest", "quick", "how long", "duration", "time", "minutes")):
+    if _any(normalized_question, ("fastest", "quick", "how long", "duration", "time", "minutes")):
         return _answer_fastest(routes)
     return analysis.voice
