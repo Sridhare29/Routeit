@@ -3,7 +3,7 @@ from typing import Protocol
 import httpx
 
 from app.config import Settings
-from app.schemas import RawRoute
+from app.schemas import RawRoute, TrafficInterval
 
 FIELD_MASK = ",".join(
     [
@@ -48,9 +48,8 @@ def _traffic_fractions(intervals: list[dict]) -> tuple[float, float]:
 
 def parse_route(payload: dict) -> RawRoute:
     steps = [s for leg in payload.get("legs", []) for s in leg.get("steps", [])]
-    slow, jam = _traffic_fractions(
-        payload.get("travelAdvisory", {}).get("speedReadingIntervals", [])
-    )
+    intervals = payload.get("travelAdvisory", {}).get("speedReadingIntervals", [])
+    slow, jam = _traffic_fractions(intervals)
     duration = _seconds(payload.get("duration"))
     return RawRoute(
         description=payload.get("description", ""),
@@ -61,6 +60,14 @@ def parse_route(payload: dict) -> RawRoute:
         encoded_polyline=payload.get("polyline", {}).get("encodedPolyline", ""),
         slow_fraction=slow,
         jam_fraction=jam,
+        traffic_intervals=[
+            TrafficInterval(
+                start_index=interval.get("startPolylinePointIndex", 0),
+                end_index=interval["endPolylinePointIndex"],
+                speed=interval.get("speed", "SPEED_UNSPECIFIED"),
+            )
+            for interval in intervals
+        ],
     )
 
 

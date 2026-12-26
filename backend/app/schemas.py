@@ -14,6 +14,12 @@ class TrafficLevel(str, Enum):
     HEAVY = "heavy"
 
 
+class TrafficInterval(BaseModel):
+    start_index: int = Field(ge=0)
+    end_index: int = Field(ge=0)
+    speed: str
+
+
 class RawRoute(BaseModel):
     """Provider-agnostic route as returned by a routes client."""
 
@@ -25,6 +31,7 @@ class RawRoute(BaseModel):
     encoded_polyline: str
     slow_fraction: float = 0.0
     jam_fraction: float = 0.0
+    traffic_intervals: list[TrafficInterval] = Field(default_factory=list)
 
 
 class RouteOption(BaseModel):
@@ -40,6 +47,7 @@ class RouteOption(BaseModel):
     traffic: TrafficLevel
     tags: list[str]
     encoded_polyline: str
+    traffic_intervals: list[TrafficInterval] = Field(default_factory=list)
 
 
 class RouteAnalysis(BaseModel):

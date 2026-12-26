@@ -1,4 +1,4 @@
-from app.schemas import RawRoute
+from app.schemas import RawRoute, TrafficInterval
 
 Point = tuple[float, float]
 
@@ -37,6 +37,12 @@ class DemoRoutesClient:
                 encoded_polyline=encode_polyline(_INNER_RING),
                 slow_fraction=0.2,
                 jam_fraction=0.1,
+                traffic_intervals=[
+                    TrafficInterval(start_index=0, end_index=2, speed="NORMAL"),
+                    TrafficInterval(start_index=2, end_index=3, speed="SLOW"),
+                    TrafficInterval(start_index=3, end_index=4, speed="TRAFFIC_JAM"),
+                    TrafficInterval(start_index=4, end_index=6, speed="NORMAL"),
+                ],
             ),
             RawRoute(
                 description="via Mount Road",
@@ -47,6 +53,12 @@ class DemoRoutesClient:
                 encoded_polyline=encode_polyline(_MOUNT_ROAD),
                 slow_fraction=0.3,
                 jam_fraction=0.2,
+                traffic_intervals=[
+                    TrafficInterval(start_index=0, end_index=2, speed="NORMAL"),
+                    TrafficInterval(start_index=2, end_index=4, speed="SLOW"),
+                    TrafficInterval(start_index=4, end_index=5, speed="TRAFFIC_JAM"),
+                    TrafficInterval(start_index=5, end_index=6, speed="NORMAL"),
+                ],
             ),
             RawRoute(
                 description="via ECR link",
@@ -56,5 +68,10 @@ class DemoRoutesClient:
                 step_count=19,
                 encoded_polyline=encode_polyline(_ECR_LINK),
                 slow_fraction=0.05,
+                traffic_intervals=[
+                    TrafficInterval(start_index=0, end_index=4, speed="NORMAL"),
+                    TrafficInterval(start_index=4, end_index=5, speed="SLOW"),
+                    TrafficInterval(start_index=5, end_index=6, speed="NORMAL"),
+                ],
             ),
         ]

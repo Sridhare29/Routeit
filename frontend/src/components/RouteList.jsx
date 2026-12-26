@@ -1,3 +1,5 @@
+import { WarningDiamond } from '@phosphor-icons/react'
+
 export default function RouteList({ routes, recommendedId, selectedId, onSelect }) {
   return (
     <ul className="route-list">
@@ -6,6 +8,7 @@ export default function RouteList({ routes, recommendedId, selectedId, onSelect 
           <button
             type="button"
             className={`route-card ${route.id === selectedId ? 'selected' : ''}`}
+            aria-pressed={route.id === selectedId}
             onClick={() => onSelect(route.id)}
           >
             <div className="route-card-header">
@@ -22,7 +25,10 @@ export default function RouteList({ routes, recommendedId, selectedId, onSelect 
               {route.traffic_delay_minutes > 0 && (
                 <span>+{route.traffic_delay_minutes} min delay</span>
               )}
-              <span>🕳 {route.potholes} potholes</span>
+              <span className="meta-item">
+                <WarningDiamond size={16} aria-hidden="true" />
+                {route.potholes} {route.potholes === 1 ? 'pothole' : 'potholes'}
+              </span>
               {route.detour_km > 0 && <span>+{route.detour_km} km detour</span>}
               {route.tags.map((tag) => (
                 <span key={tag} className="badge tag">

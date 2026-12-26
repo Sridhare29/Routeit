@@ -55,6 +55,7 @@ def _to_option(index: int, route: RawRoute, potholes: list[Point]) -> RouteOptio
         traffic=classify_traffic(route),
         tags=[],
         encoded_polyline=route.encoded_polyline,
+        traffic_intervals=route.traffic_intervals,
     )
 
 

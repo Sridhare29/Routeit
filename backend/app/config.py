@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    google_maps_api_key: str = ""
+    google_maps_api_key: str = "AIzaSyApb-55uo-Q7zvPDwP9bjSITOyfZlP59NU"
     demo_mode: bool = False
     cors_origins: str = "http://localhost:5173"
     routes_api_url: str = "https://routes.googleapis.com/directions/v2:computeRoutes"

@@ -75,6 +75,12 @@ def test_parse_route_google_payload():
     assert route.static_duration_seconds == 2000
     assert route.step_count == 2
     assert route.slow_fraction == 0.25 and route.jam_fraction == 0.25
+    result = analyze_routes("A", "B", [route]).model_dump()
+    assert result["routes"][0]["traffic_intervals"] == [
+        {"start_index": 0, "end_index": 50, "speed": "NORMAL"},
+        {"start_index": 50, "end_index": 75, "speed": "SLOW"},
+        {"start_index": 75, "end_index": 100, "speed": "TRAFFIC_JAM"},
+    ]
 
 
 @pytest.fixture
@@ -93,6 +99,7 @@ def test_analyze_endpoint(client):
     assert body["origin"] == "Kolathur, Chennai"
     assert len(body["routes"]) == 3
     assert body["message"] and body["voice"]
+    assert body["routes"][0]["traffic_intervals"][1]["speed"] == "SLOW"
 
 
 def test_analyze_endpoint_maps_client_errors(client):

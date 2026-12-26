@@ -5,6 +5,42 @@ Find the best driving route between two places (default: **Kolathur → OMR, Che
 - **backend/** – Python FastAPI service. Calls the Google **Routes API** (traffic-aware, alternatives), classifies traffic, scores routes (time + distance + number of turns) and builds the message/voice text.
 - **frontend/** – React (Vite) app. Shows routes on Google Maps, the summary message, and speaks it using the browser's Speech Synthesis.
 
+On the selected route, orange marks slow traffic and red marks traffic jams. Blue
+shows the route where traffic is normal or unavailable. The map legend shows the
+total duration and traffic delay; it does not estimate delay for individual segments.
+Demo mode uses sample traffic segments.
+
+## Website
+
+The frontend serves a landing page at `/` and the app at `/app`, with `/privacy`, `/terms` and a 404 page. It has
+dark and light themes (system default, with a toggle) that the app screen shares. Copy lives in
+`frontend/src/landing/content.js`; replace every `{{placeholder}}` (builder name, testimonials, contact email,
+last updated date) with real details before publishing. The hero screenshots are
+`frontend/public/routeit-app-dark.png` and `routeit-app-light.png`, and `og-image.png` is the social card (set an
+absolute URL for it once the site has a domain).
+
+## Root, the voice assistant
+
+The app is voice first: the orb docked over the map is Root, the assistant, and the main way to use the app.
+Typing lives in a collapsed "Type or tap instead" section. Tap the orb once (Chrome or Edge, microphone
+allowed); Root then listens continuously and remembers that choice on your next visit. Say "Hey Root" followed
+by a command, or the wake word alone and wait for "Yes?" (a greeting is required because "root" sounds like
+"route"; "Hey Routeit" still works too). Route commands ("find route from X to Y", "find the route", "show the
+fastest route") also work without the wake word; everything else, including questions and short words like
+"stop", needs "Hey Root" so ordinary conversation never triggers it. Your words appear live in the captions as
+you speak, and everything Root says is captioned too. Commands:
+
+- "find route from Anna Nagar to OMR", "take me to Kolathur" – plan a route
+- "swap locations" – reverses From/To and re-plans
+- "which route has more traffic?", "which route has fewer potholes?" – questions answered by voice
+- "show the fastest route", "show the second route", "show the recommended route" – highlight a route
+- "read the summary", "say that again" – replay what was said
+- "report a pothole" – reports one at your current location
+- "dark mode", "light mode" – switch the theme
+- "stop" – stops speaking, "go to sleep" – turns voice off, "help" – lists the commands
+
+Speech recognition runs in the browser, so only the browser's own speech service hears the audio.
+
 ## Setup
 
 Enable **Routes API** (backend key) and **Maps JavaScript API** (frontend key) in Google Cloud.

@@ -12,6 +12,10 @@ export function speak(text, { lang = 'en-IN', onEnd } = {}) {
   return true
 }
 
+export function isSpeakingNow() {
+  return isSpeechSupported && window.speechSynthesis.speaking
+}
+
 export function stopSpeaking() {
   if (isSpeechSupported) window.speechSynthesis.cancel()
 }

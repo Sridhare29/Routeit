@@ -6,7 +6,7 @@ const EXAMPLES = [
   'Which route is the biggest diversion?',
 ]
 
-export default function AskPanel({ disabled, loading, voice, onAsk }) {
+export default function AskPanel({ loading, onAsk }) {
   const [question, setQuestion] = useState('')
 
   const submit = (text) => {
@@ -16,7 +16,7 @@ export default function AskPanel({ disabled, loading, voice, onAsk }) {
 
   return (
     <section className="ask-panel">
-      <h2>Ask about the routes</h2>
+      <h3>Ask about the routes</h3>
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -26,35 +26,20 @@ export default function AskPanel({ disabled, loading, voice, onAsk }) {
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="e.g. which route has more traffic?"
-          disabled={disabled}
+          placeholder="For example, which route has more traffic?"
+          aria-label="Your question"
         />
-        {voice.supported && (
-          <button
-            type="button"
-            className={voice.listening ? 'mic listening' : 'mic'}
-            onClick={voice.listening ? voice.stop : voice.start}
-            disabled={disabled || loading}
-            aria-label={voice.listening ? 'Stop listening' : 'Ask by voice'}
-          >
-            🎤
-          </button>
-        )}
-        <button type="submit" disabled={disabled || loading}>
+        <button type="submit" className="btn btn-primary button-sm" disabled={loading}>
           Ask
         </button>
       </form>
-      {voice.listening && <p className="hint">Listening… speak your question.</p>}
-      {voice.error && <p className="error">{voice.error}</p>}
-      {!voice.supported && (
-        <p className="hint">Voice input needs Chrome or Edge. You can still type.</p>
-      )}
       <div className="examples">
         {EXAMPLES.map((example) => (
           <button
             key={example}
             type="button"
-            disabled={disabled || loading}
+            className="chip"
+            disabled={loading}
             onClick={() => {
               setQuestion(example)
               submit(example)
